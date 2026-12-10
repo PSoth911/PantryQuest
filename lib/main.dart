@@ -13,7 +13,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         body: Center(
-          child: Text("Welcome to PantryQuest",style: TextStyle(fontSize: 20),),
+          child: Text("Welcome to PantryQuesttttt",style: TextStyle(fontSize: 20),),
         ),
       ),
     );

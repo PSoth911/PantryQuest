@@ -10,12 +10,10 @@ class CookingService {
   final CookingRecordService _recordService;
 
   CookingService({
-    required PantryService pantryService,
-    required RecipeService recipeService,
-    required CookingRecordService recordService,
-  }) : _pantryService = pantryService,
-       _recipeService = recipeService,
-       _recordService = recordService;
+    required this._pantryService,
+    required this._recipeService,
+    required this._recordService,
+  });
 
   CookingRecord recordMeal({
     required String recipeId,

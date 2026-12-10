@@ -13,14 +13,12 @@ class PantryItem {
     required String name,
     required double quantity,
     required String unit,
-    required DateTime? expiryDate,
-    required IngredientCategory category,
+    required this._expiryDate,
+    required this._category,
   }) : _id = _validateId(id),
        _name = _validateName(name),
        _quantity = _validateQuantity(quantity),
-       _unit = _validateUnit(unit),
-       _expiryDate = expiryDate,
-       _category = category;
+       _unit = _validateUnit(unit);
 
   String get id => _id;
   String get name => _name;

@@ -10,12 +10,11 @@ class Recipe {
   Recipe({
     required String id,
     required String name,
-    String? description,
+    this._description,
     required String imagePath,
     required List<RecipeIngredient> ingredients,
   }) : _id = _validateId(id),
        _name = _validateName(name),
-       _description = description,
        _imagePath = _validateImagePath(imagePath),
        _ingredients = List.of(ingredients);
 
