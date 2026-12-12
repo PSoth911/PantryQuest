@@ -36,7 +36,7 @@ class AppBottomNavigation extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: Colors.grey.shade400),
+        border: Border.all(color: Colors.grey.shade500),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
@@ -51,6 +51,7 @@ class AppBottomNavigation extends StatelessWidget {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
+                  
                   border: isSelected
                       ? Border.all(color: Colors.grey.shade400)
                       : null,
