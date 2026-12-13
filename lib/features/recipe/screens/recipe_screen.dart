@@ -178,7 +178,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
                   child: ListView.separated(
                     padding: const EdgeInsets.only(bottom: 16),
                     itemCount: visibleRecipes.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (_, index) {
                       final recipe = visibleRecipes[index];
                       final isAvailable = _recipeService.isRecipeAvailable(
@@ -242,12 +242,12 @@ class _RecipeListCard extends StatelessWidget {
                     ? Image.network(
                         path,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => fallback(),
+                        errorBuilder: (_, _, _) => fallback(),
                       )
                     : Image.asset(
                         path,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => fallback(),
+                        errorBuilder: (_, _, _) => fallback(),
                       ),
               ),
             ),

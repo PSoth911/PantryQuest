@@ -300,13 +300,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       return Image.network(
         trimmed,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => fallback(),
+        errorBuilder: (_, _, _) => fallback(),
       );
     }
     return Image.asset(
       trimmed,
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => fallback(),
+      errorBuilder: (_, _, _) => fallback(),
     );
   }
 
