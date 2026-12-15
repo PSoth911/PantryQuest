@@ -20,7 +20,7 @@ class HomeScreen extends StatelessWidget {
             AppHeaderBar(
               title: 'Good Morning!',
               subtitle: 'Ready to organize your pantry?',
-              trailing: const CircleAvatar(child: Icon(Icons.person)),
+              trailing: const CircleAvatar(child: Icon(Icons.person_outline)),
             ),
 
             const SizedBox(height: 30),

@@ -11,6 +11,7 @@ class MyApp extends StatelessWidget {
       title: 'PantryQuest',
       theme: ThemeData(
         useMaterial3: true,
+        scaffoldBackgroundColor: Colors.white,
       ),
       home: const MainScreen(),
     );
