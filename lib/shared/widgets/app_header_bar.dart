@@ -37,7 +37,7 @@ class AppHeaderBar extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     );
   }
