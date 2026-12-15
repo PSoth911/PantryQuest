@@ -22,28 +22,24 @@ class _MainScreenState extends State<MainScreen> {
     InventoryScreen(),
     ExpiredScreen(),
     RecipeScreen(),
-    RecordScreen(),
+    RecordScreen()
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: IndexedStack(index: _currentIndex, children: _screens),
+        child: IndexedStack(
+          index: _currentIndex,
+          children: _screens,
+        ),
       ),
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: _currentIndex,
         onTap: (index) {
-          debugPrint('Tapped index: $index');
-          debugPrint('Total screens: ${_screens.length}');
-
-          if (index >= 0 && index < _screens.length) {
-            setState(() {
-              _currentIndex = index;
-            });
-          } else {
-            debugPrint('ERROR: Invalid navigation index!');
-          }
+          setState(() {
+            _currentIndex = index;
+          });
         },
       ),
     );
