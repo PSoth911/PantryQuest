@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:pantry_quest/features/expired/screens/expired_screen.dart';
 import 'package:pantry_quest/features/home/screens/home_screen.dart';
 import 'package:pantry_quest/features/inventory/screens/inventory_screen.dart';
+import 'package:pantry_quest/features/profile/screens/profile_screen.dart';
 import 'package:pantry_quest/features/recipe/screens/recipe_edit_screen.dart';
 import 'package:pantry_quest/features/recipe/screens/recipe_screen.dart';
 import 'package:pantry_quest/features/record/screens/record_screen.dart';
@@ -34,7 +35,32 @@ class _MainScreenState extends State<MainScreen> {
     );
 
     final List<Widget> screens = [
-      const HomeScreen(),
+      HomeScreen(
+        cookingRecordService: _cookingRecordService,
+        pantryService: _pantryService,
+        recipeService: _recipeService,
+        onOpenProfile: () async {
+          await Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (routeContext) => ProfileScreen(
+                cookingRecordService: _cookingRecordService,
+                pantryService: _pantryService,
+                recipeService: _recipeService,
+                onEditPressed: () {
+                  ScaffoldMessenger.of(routeContext).showSnackBar(
+                    const SnackBar(
+                      content: Text('Profile editing is not available yet.'),
+                    ),
+                  );
+                },
+              ),
+            ),
+          );
+          if (mounted) {
+            setState(() {});
+          }
+        },
+      ),
       const InventoryScreen(),
       const ExpiredScreen(),
       RecipeScreen(
