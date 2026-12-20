@@ -20,11 +20,26 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
+  static const int _screenCount = 5;
+
   int _currentIndex = 0;
 
   final RecipeService _recipeService = RecipeService();
   final PantryService _pantryService = PantryService();
   final CookingRecordService _cookingRecordService = CookingRecordService();
+
+  void _handleNavTap(int index, int screenCount) {
+    debugPrint('Tapped index: $index');
+    debugPrint('Total screens: $screenCount');
+
+    if (index >= 0 && index < screenCount) {
+      setState(() {
+        _currentIndex = index;
+      });
+    } else {
+      debugPrint('ERROR: Invalid navigation index!');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +88,7 @@ class _MainScreenState extends State<MainScreen> {
           recipeService: _recipeService,
           initialRecipe: recipe,
         ),
+        onNavTap: (index) => _handleNavTap(index, _screenCount),
       ),
       const RecordScreen(),
     ];
@@ -83,18 +99,7 @@ class _MainScreenState extends State<MainScreen> {
       ),
       bottomNavigationBar: AppBottomNavigation(
         currentIndex: _currentIndex,
-        onTap: (index) {
-          debugPrint('Tapped index: $index');
-          debugPrint('Total screens: ${screens.length}');
-
-          if (index >= 0 && index < screens.length) {
-            setState(() {
-              _currentIndex = index;
-            });
-          } else {
-            debugPrint('ERROR: Invalid navigation index!');
-          }
-        },
+        onTap: (index) => _handleNavTap(index, _screenCount),
       ),
     );
   }

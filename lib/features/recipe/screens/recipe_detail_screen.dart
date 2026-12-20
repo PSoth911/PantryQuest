@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:pantry_quest/features/recipe/widgets/ingredients_section.dart';
+import 'package:pantry_quest/features/recipe/widgets/missing_ingredients_section.dart';
+import 'package:pantry_quest/features/recipe/widgets/recipe_action_bar.dart';
+import 'package:pantry_quest/features/recipe/widgets/recipe_detail_card.dart';
 import 'package:pantry_quest/model/recipe.dart';
 import 'package:pantry_quest/model/recipeIngredient.dart';
 import 'package:pantry_quest/service/cooking_service.dart';
 import 'package:pantry_quest/service/pantry_service.dart';
 import 'package:pantry_quest/service/recipe_service.dart';
-import 'package:pantry_quest/shared/widgets/app_button.dart';
+import 'package:pantry_quest/shared/widgets/app_bottom_navigation.dart';
+import 'package:pantry_quest/shared/widgets/app_header_bar.dart';
 import 'package:pantry_quest/shared/widgets/async_state_view.dart';
-import 'package:pantry_quest/shared/widgets/info_card.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   final String recipeId;
@@ -15,6 +21,8 @@ class RecipeDetailScreen extends StatefulWidget {
   final CookingService? cookingService;
   final Widget Function(BuildContext context, Recipe recipe)? editBuilder;
   final VoidCallback? onCooked;
+  final int currentNavIndex;
+  final ValueChanged<int>? onNavTap;
 
   const RecipeDetailScreen({
     super.key,
@@ -24,6 +32,8 @@ class RecipeDetailScreen extends StatefulWidget {
     this.cookingService,
     this.editBuilder,
     this.onCooked,
+    this.currentNavIndex = 3,
+    this.onNavTap,
   });
 
   @override
@@ -35,40 +45,80 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   bool _isCooking = false;
   String? _errorMessage;
   Recipe? _recipe;
+  List<RecipeIngredient> _ingredients = const [];
   bool _isAvailable = false;
   List<RecipeIngredient> _missing = const [];
 
   @override
   void initState() {
     super.initState();
-    _load();
+    unawaited(_load());
   }
 
-  void _load() {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
+  Future<void> _load() async {
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    }
+    // Yield before reading the synchronous services so the loading state can
+    // render and be observed instead of flipping within the same frame.
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) return;
     try {
       final recipe = widget.recipeService.getRecipeById(widget.recipeId);
+      final ingredients = recipe == null
+          ? const <RecipeIngredient>[]
+          : _aggregateIngredients(recipe.ingredients);
+      final isAvailable = recipe != null &&
+          widget.recipeService.isRecipeAvailable(recipe, widget.pantryService);
+      final missing = recipe == null
+          ? const <RecipeIngredient>[]
+          : widget.recipeService.getMissingIngredients(
+              recipe,
+              widget.pantryService,
+            );
+      if (!mounted) return;
       setState(() {
         _recipe = recipe;
-        _isAvailable = recipe != null &&
-            widget.recipeService.isRecipeAvailable(recipe, widget.pantryService);
-        _missing = recipe == null
-            ? const []
-            : widget.recipeService.getMissingIngredients(
-                recipe,
-                widget.pantryService,
-              );
+        _ingredients = ingredients;
+        _isAvailable = isAvailable;
+        _missing = missing;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
+        _recipe = null;
+        _ingredients = const [];
+        _missing = const [];
+        _isAvailable = false;
         _errorMessage = e.toString();
         _isLoading = false;
       });
     }
+  }
+
+  List<RecipeIngredient> _aggregateIngredients(
+    List<RecipeIngredient> ingredients,
+  ) {
+    final aggregated = <RecipeIngredient>[];
+    for (final ingredient in ingredients) {
+      final existingIndex = aggregated.indexWhere(
+        (existing) =>
+            existing.ingredientName.toLowerCase() ==
+                ingredient.ingredientName.toLowerCase() &&
+            existing.unit == ingredient.unit,
+      );
+      if (existingIndex == -1) {
+        aggregated.add(ingredient.copy());
+      } else {
+        aggregated[existingIndex].requiredQuantity +=
+            ingredient.requiredQuantity;
+      }
+    }
+    return List.unmodifiable(aggregated);
   }
 
   Future<void> _onEdit() async {
@@ -83,15 +133,22 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (ctx) => widget.editBuilder!(ctx, recipe)),
     );
-    if (mounted) _load();
+    if (mounted) await _load();
   }
 
-  void _onCook() {
+  Future<void> _onCook() async {
     final recipe = _recipe;
     if (recipe == null || !_isAvailable || _isCooking) return;
+    final cookingService = widget.cookingService;
+    if (cookingService == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cooking service is not available.')),
+      );
+      return;
+    }
     setState(() => _isCooking = true);
     try {
-      widget.cookingService?.recordMeal(
+      cookingService.recordMeal(
         recipeId: recipe.id,
         recordId: 'cook_${DateTime.now().millisecondsSinceEpoch}',
       );
@@ -101,7 +158,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           SnackBar(content: Text('Cooked ${recipe.name}!')),
         );
       }
-      _load();
+      await _load();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -112,9 +169,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     }
   }
 
-  String _qty(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -123,30 +177,19 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 20, 8),
-              child: Row(
-                children: [
-                  TextButton.icon(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.chevron_left, color: Colors.black),
-                    label: const Text(
-                      'Back',
-                      style: TextStyle(color: Colors.black, fontSize: 15),
-                    ),
+              padding: const EdgeInsets.fromLTRB(8, 8, 20, 0),
+              child: AppHeaderBar(
+                leading: TextButton.icon(
+                  key: const Key('recipe_detail_back_button'),
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  style: TextButton.styleFrom(foregroundColor: Colors.black),
+                  icon: const Icon(Icons.chevron_left),
+                  label: const Text(
+                    'Back',
+                    style: TextStyle(fontSize: 15),
                   ),
-                  const Expanded(
-                    child: Text(
-                      'Recipe',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 72),
-                ],
+                ),
+                title: 'Recipe',
               ),
             ),
             Expanded(
@@ -164,210 +207,55 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     ? const SizedBox.shrink()
                     : SingleChildScrollView(
                         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                        child: _buildDetailCard(_recipe!),
+                        child: _buildDetailContent(_recipe!),
                       ),
               ),
             ),
           ],
         ),
       ),
+      bottomNavigationBar: AppBottomNavigation(
+        currentIndex: widget.currentNavIndex,
+        onTap: widget.onNavTap ?? (_) {},
+      ),
     );
   }
 
-  Widget _buildDetailCard(Recipe recipe) {
-    final statusColor =
-        _isAvailable ? Colors.green.shade600 : Colors.red.shade600;
+  Widget _buildDetailContent(Recipe recipe) {
+    final pantryService = widget.pantryService;
 
-    return InfoCard(
-      padding: const EdgeInsets.all(16),
-      radius: 22,
+    return RecipeDetailCard(
+      recipe: recipe,
+      isAvailable: _isAvailable,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(14),
-            child: SizedBox(
-              height: 150,
-              width: double.infinity,
-              child: _buildImage(recipe.imagePath),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  recipe.name,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-              Text(
-                _isAvailable ? 'Available' : 'Unavailable',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: statusColor,
-                ),
-              ),
-            ],
-          ),
-          if (recipe.description != null &&
-              recipe.description!.trim().isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              recipe.description!,
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
-            ),
-          ],
-          const SizedBox(height: 14),
-          _ingredientBlock(
+          IngredientsSection(
             title: 'Ingredient',
             emptyText: 'No ingredients.',
-            rows: recipe.ingredients
-                .map(
-                  (i) => (
-                    i.ingredientName,
-                    '${_qty(i.requiredQuantity)} ${i.unit}',
-                    false,
-                  ),
-                )
-                .toList(),
+            ingredients: _ingredients,
           ),
           const SizedBox(height: 12),
-          _ingredientBlock(
+          IngredientsSection(
             title: 'Available',
             emptyText: 'None in pantry.',
-            rows: recipe.ingredients.map((i) {
-              final avail = widget.pantryService
-                  .getAvailableQuantity(i.ingredientName, i.unit);
-              return (i.ingredientName, '${_qty(avail)} ${i.unit}', false);
-            }).toList(),
+            ingredients: _ingredients,
+            quantityOf: (ingredient) => pantryService.getAvailableQuantity(
+              ingredient.ingredientName,
+              ingredient.unit,
+            ),
           ),
           const SizedBox(height: 14),
-          _ingredientBlock(
-            title: 'Missing Ingredient',
-            emptyText: 'No missing ingredients.',
-            rows: _missing
-                .map(
-                  (i) => (
-                    i.ingredientName,
-                    '${_qty(i.requiredQuantity)} ${i.unit}',
-                    true,
-                  ),
-                )
-                .toList(),
-          ),
+          MissingIngredientsSection(missingIngredients: _missing),
           const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              AppButton(
-                label: 'Edit',
-                variant: AppButtonVariant.outlined,
-                compact: true,
-                onPressed: _onEdit,
-              ),
-              const SizedBox(width: 10),
-              AppButton(
-                label: 'Cook',
-                compact: true,
-                isLoading: _isCooking,
-                onPressed: _isAvailable ? _onCook : null,
-              ),
-            ],
+          RecipeActionBar(
+            onEdit: _onEdit,
+            onCook: _onCook,
+            isAvailable: _isAvailable,
+            isCooking: _isCooking,
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildImage(String path) {
-    final trimmed = path.trim();
-    Widget fallback() => Container(
-          color: Colors.grey.shade300,
-          alignment: Alignment.center,
-          child: Icon(
-            Icons.restaurant_menu_outlined,
-            size: 40,
-            color: Colors.grey.shade600,
-          ),
-        );
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-      return Image.network(
-        trimmed,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => fallback(),
-      );
-    }
-    return Image.asset(
-      trimmed,
-      fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => fallback(),
-    );
-  }
-
-  Widget _ingredientBlock({
-    required String title,
-    required String emptyText,
-    required List<(String, String, bool)> rows,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.black,
-          ),
-        ),
-        const SizedBox(height: 6),
-        if (rows.isEmpty)
-          Text(
-            emptyText,
-            style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-          )
-        else
-          for (final (name, qtyText, isMissing) in rows)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      '$name :',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isMissing
-                            ? Colors.red.shade700
-                            : Colors.grey.shade700,
-                        fontWeight:
-                            isMissing ? FontWeight.w600 : FontWeight.normal,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    qtyText,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: isMissing
-                          ? Colors.red.shade700
-                          : Colors.grey.shade700,
-                      fontWeight:
-                          isMissing ? FontWeight.w600 : FontWeight.normal,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-      ],
     );
   }
 }
