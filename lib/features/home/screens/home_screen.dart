@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:pantry_quest/features/home/widgets/inventory_summary_card.dart';
+import 'package:pantry_quest/features/home/widgets/quick_access_card.dart';
+import 'package:pantry_quest/features/home/widgets/ready_to_cook_card.dart';
 import 'package:pantry_quest/features/profile/screens/profile_screen.dart';
 import 'package:pantry_quest/service/cooking_record_service.dart';
 import 'package:pantry_quest/service/pantry_service.dart';
@@ -49,32 +52,42 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.only(left: 20, right: 20, top: 25),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppHeaderBar(
-              title: 'Good Morning!',
-              subtitle: 'Ready to organize your pantry?',
-              trailing: CircleAvatar(
-                child: IconButton(
-                  key: const Key('home_profile_icon_button'),
-                  icon: const Icon(Icons.person_outline),
-                  tooltip: 'Profile',
-                  onPressed: () => _openProfile(context),
-                ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppHeaderBar(
+                title: 'PantryQuest',
+                trailing: CircleAvatar(child: IconButton(onPressed: ()=>_openProfile(context), icon: Icon(Icons.person_outline))),
               ),
-            ),
 
-            const SizedBox(height: 30),
-
-            Expanded(
-              child: EmptyState(
-                icon: Icons.home_work_outlined,
-                title: 'Welcome to PantryQuest',
-                message: 'This is Home Screen!',
+              const SizedBox(height: 30),
+              AppHeaderBar(
+                title: 'Good Morning!',
+                subtitle: 'Ready to organize your pantry?',
               ),
-            ),
-          ],
+
+              const SizedBox(height: 30),
+
+              Text("Summaries",style: TextStyle(fontWeight: FontWeight.bold,fontSize: 16),),
+              const SizedBox(height: 10),
+              Inventorysummarycard(),
+              const SizedBox(height: 30),
+
+              Text("Quick Access",style: TextStyle(fontWeight: FontWeight.bold,fontSize: 16),),
+              const SizedBox(height: 10),
+              QuickAccessCard(),
+              const SizedBox(height: 30),
+
+              Text("Ready to Cook",style: TextStyle(fontWeight: FontWeight.bold,fontSize: 16),),
+              const SizedBox(height: 10),
+              ReadyToCookCard(),
+              const SizedBox(height: 30),
+
+              
+             
+            ],
+          ),
         ),
       ),
     );
