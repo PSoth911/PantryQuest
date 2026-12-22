@@ -58,7 +58,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               AppHeaderBar(
                 title: 'PantryQuest',
-                trailing: const CircleAvatar(child: Icon(Icons.person_outline)),
+                trailing: CircleAvatar(child: IconButton(onPressed: ()=>_openProfile(context), icon: Icon(Icons.person_outline))),
               ),
 
               const SizedBox(height: 30),
