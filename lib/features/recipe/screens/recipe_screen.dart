@@ -7,7 +7,6 @@ import 'package:pantry_quest/service/recipe_service.dart';
 import 'package:pantry_quest/shared/widgets/app_button.dart';
 import 'package:pantry_quest/shared/widgets/app_page_header.dart';
 import 'package:pantry_quest/shared/widgets/async_state_view.dart';
-import 'package:pantry_quest/shared/widgets/empty_state.dart';
 import 'package:pantry_quest/shared/widgets/info_card.dart';
 
 class RecipeScreen extends StatefulWidget {
@@ -17,6 +16,7 @@ class RecipeScreen extends StatefulWidget {
   final Widget Function(BuildContext context)? addBuilder;
   final Widget Function(BuildContext context, Recipe recipe)? editBuilder;
   final VoidCallback? onCooked;
+  final ValueChanged<int>? onNavTap;
 
   const RecipeScreen({
     super.key,
@@ -26,6 +26,7 @@ class RecipeScreen extends StatefulWidget {
     this.addBuilder,
     this.editBuilder,
     this.onCooked,
+    this.onNavTap,
   });
 
   @override
@@ -84,6 +85,12 @@ class _RecipeScreenState extends State<RecipeScreen> {
             widget.onCooked?.call();
             if (mounted) _loadRecipes();
           },
+          onNavTap: widget.onNavTap == null
+              ? null
+              : (index) {
+                  Navigator.of(context).maybePop();
+                  widget.onNavTap!(index);
+                },
         ),
       ),
     );
