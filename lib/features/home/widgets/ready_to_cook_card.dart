@@ -6,22 +6,63 @@ class ReadyToCookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: double.infinity, 
-      height: 150,           
+      width: double.infinity,
+      height: 120,
       child: Card(
         color: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadiusGeometry.circular(20),
-          side: BorderSide(
-            color: Colors.grey.shade400,
-            width: 1
-          )
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: Colors.grey.shade400, width: 1),
         ),
-        child: Column(
-          children: [
-            Text("ReadyToCookCard"),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.green.shade100,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                width: 80,
+                height: 80,
+                
+              ),
+
+              const SizedBox(width: 12),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Ready to Cook?',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    Text(
+                      'Discover delicious recipes using your ingredients.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.arrow_forward),
+              ),
+            ],
+          ),
         ),
       ),
     );
