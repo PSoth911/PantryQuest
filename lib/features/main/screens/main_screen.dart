@@ -90,7 +90,12 @@ class _MainScreenState extends State<MainScreen> {
         ),
         onNavTap: (index) => _handleNavTap(index, _screenCount),
       ),
-      const RecordScreen(),
+      RecordScreen(
+        recordService: _cookingRecordService,
+        cookingService: cookingService,
+        recipeService: _recipeService,
+        pantryService: _pantryService,
+      ),
     ];
 
     return Scaffold(
