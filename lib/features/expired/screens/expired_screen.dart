@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:pantry_quest/features/expired/widgets/expired_card.dart';
+import 'package:pantry_quest/model/pantryItem.dart';
+import 'package:pantry_quest/service/pantry_service.dart';
 import 'package:pantry_quest/shared/widgets/app_button.dart';
 import 'package:pantry_quest/shared/widgets/app_page_header.dart';
-
+import 'package:pantry_quest/shared/widgets/empty_state.dart';
 
 class ExpiredScreen extends StatefulWidget {
-  const ExpiredScreen({super.key});
+  final PantryService pantryService;
+  const ExpiredScreen({super.key, required this.pantryService});
 
   @override
   State<ExpiredScreen> createState() => _ExpiredScreenState();
@@ -19,8 +22,27 @@ class _ExpiredScreenState extends State<ExpiredScreen> {
     'Ingredient nearly expired',
     'Expired',
   ];
+
+  List<PantryItem> _getItemsByFilter() {
+    final items = switch (_selectedCategory) {
+      'All' => [
+        ...widget.pantryService.getAllExpired(),
+        ...widget.pantryService.getAllExpiredSoon(),
+      ],
+      'Expired' => widget.pantryService.getAllExpired().toList(),
+      'Ingredient nearly expired' =>
+        widget.pantryService.getAllExpiredSoon().toList(),
+      _ => <PantryItem>[],
+    };
+
+    items.sort((a, b) => a.expiryDate!.compareTo(b.expiryDate!));
+
+    return items;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final items = _getItemsByFilter();
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.only(left: 20, right: 20, top: 25),
@@ -43,7 +65,8 @@ class _ExpiredScreenState extends State<ExpiredScreen> {
                         _selectedCategory = cat;
                       }),
                       compact: true,
-                      variant: cat==_selectedCategory? AppButtonVariant.primary
+                      variant: cat == _selectedCategory
+                          ? AppButtonVariant.primary
                           : AppButtonVariant.outlined,
                     ),
                   );
@@ -52,11 +75,20 @@ class _ExpiredScreenState extends State<ExpiredScreen> {
             ),
 
             const SizedBox(height: 30),
-            ExpiredCard(),
-            const SizedBox(height: 10),
-            ExpiredCard(),
-
-
+            Expanded(
+              child: items.isEmpty?
+              const EmptyState(
+                      icon: Icons.check_circle_outline,
+                      title: 'All Good!',
+                      message: 'No items in this category.',
+                    ):ListView.separated(
+                      itemCount: items.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        return ExpiredCard(pantryItem: items[index]);
+                      },
+                    ),
+              )
           ],
         ),
       ),

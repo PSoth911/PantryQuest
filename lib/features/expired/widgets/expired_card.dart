@@ -1,8 +1,18 @@
 import 'package:flutter/material.dart';
-
+import 'package:pantry_quest/model/pantryItem.dart';
 
 class ExpiredCard extends StatelessWidget {
-  const ExpiredCard({super.key});
+  final PantryItem pantryItem;
+  const ExpiredCard({super.key, required this.pantryItem});
+
+  String _formatDate(DateTime? date) {
+    if (date == null) return 'No expiry';
+    return '${date.day}/${date.month}/${date.year}';
+  }
+
+  String _formatQuantity(double qty) {
+    return qty % 1 == 0 ? qty.toInt().toString() : qty.toString();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +47,8 @@ class ExpiredCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Name ingredient',
+                     Text(
+                      pantryItem.name,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -48,7 +58,7 @@ class ExpiredCard extends StatelessWidget {
                     const SizedBox(height: 6),
 
                     Text(
-                      'Quantity unit',
+                      '${_formatQuantity(pantryItem.quantity)} : ${pantryItem.unit}',
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade600,
@@ -58,16 +68,18 @@ class ExpiredCard extends StatelessWidget {
                 ),
               ),
               SizedBox(
-                width: 80,
+                width: 90,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Expiry Date",
-                      style: TextStyle(fontSize: 12, color: Colors.black),
+                      _formatDate(pantryItem.expiryDate),
+                      style: TextStyle(fontSize: 14, 
+                      color: pantryItem.isExpired
+                      ? Colors.red.shade700
+                      : Colors.orange.shade800,),
                     ),
-                    
                   ],
                 ),
               ),
