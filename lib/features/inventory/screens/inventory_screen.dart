@@ -45,6 +45,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
           children: [
             AppPageHeader(title: "Inventory"),
             const SizedBox(height: 30),
+
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -65,6 +66,27 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     ),
                   );
                 }).toList(),
+              ),
+            ),
+            const SizedBox(height: 30),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8.0),
+                child: SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: OutlinedButton(
+                    onPressed: () => _onAdd(context),
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      foregroundColor: Colors.black,
+                      side: BorderSide(color: Colors.grey.shade500),
+                      shape: const CircleBorder(),
+                    ),
+                    child: const Icon(Icons.add, size: 18),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 30),

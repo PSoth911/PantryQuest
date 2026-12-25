@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:pantry_quest/features/expired/widgets/expired_card.dart';
+import 'package:pantry_quest/shared/widgets/app_button.dart';
 import 'package:pantry_quest/shared/widgets/app_page_header.dart';
-import 'package:pantry_quest/shared/widgets/empty_state.dart';
 
-class ExpiredScreen extends StatelessWidget {
+
+class ExpiredScreen extends StatefulWidget {
   const ExpiredScreen({super.key});
 
+  @override
+  State<ExpiredScreen> createState() => _ExpiredScreenState();
+}
+
+class _ExpiredScreenState extends State<ExpiredScreen> {
+  String _selectedCategory = 'All';
+
+  final List<String> _categories = [
+    'All',
+    'Ingredient nearly expired',
+    'Expired',
+  ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -17,13 +31,32 @@ class ExpiredScreen extends StatelessWidget {
 
             const SizedBox(height: 30),
 
-            Expanded(
-              child: EmptyState(
-                icon: Icons.calendar_month_outlined,
-                title: 'Welcome to PantryQuest',
-                message: 'This is Expired Screen!',
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: _categories.map((cat) {
+                  return Padding(
+                    padding: EdgeInsets.only(right: 8),
+                    child: AppButton(
+                      label: cat,
+                      onPressed: () => setState(() {
+                        _selectedCategory = cat;
+                      }),
+                      compact: true,
+                      variant: cat==_selectedCategory? AppButtonVariant.primary
+                          : AppButtonVariant.outlined,
+                    ),
+                  );
+                }).toList(),
               ),
             ),
+
+            const SizedBox(height: 30),
+            ExpiredCard(),
+            const SizedBox(height: 10),
+            ExpiredCard(),
+
+
           ],
         ),
       ),
