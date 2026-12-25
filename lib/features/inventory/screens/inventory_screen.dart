@@ -3,7 +3,7 @@ import 'package:pantry_quest/features/inventory/screens/inventory_add_screen.dar
 import 'package:pantry_quest/features/inventory/widgets/inventory_card.dart';
 import 'package:pantry_quest/shared/widgets/app_button.dart';
 import 'package:pantry_quest/shared/widgets/app_page_header.dart';
-import 'package:pantry_quest/shared/widgets/empty_state.dart';
+
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
