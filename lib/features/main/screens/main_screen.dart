@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:pantry_quest/data/mock_data.dart';
 import 'package:pantry_quest/features/expired/screens/expired_screen.dart';
 import 'package:pantry_quest/features/home/screens/home_screen.dart';
 import 'package:pantry_quest/features/inventory/screens/inventory_screen.dart';
@@ -27,6 +29,18 @@ class _MainScreenState extends State<MainScreen> {
   final RecipeService _recipeService = RecipeService();
   final PantryService _pantryService = PantryService();
   final CookingRecordService _cookingRecordService = CookingRecordService();
+
+  @override
+  void initState() {
+    super.initState();
+    if (kDebugMode) {
+      seedMockData(
+        pantryService: _pantryService,
+        recipeService: _recipeService,
+        cookingRecordService: _cookingRecordService,
+      );
+    }
+  }
 
   void _handleNavTap(int index, int screenCount) {
     debugPrint('Tapped index: $index');
