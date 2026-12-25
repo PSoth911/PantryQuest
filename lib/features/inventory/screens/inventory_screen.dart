@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pantry_quest/features/inventory/screens/inventory_add_screen.dart';
 import 'package:pantry_quest/features/inventory/widgets/inventory_card.dart';
 import 'package:pantry_quest/shared/widgets/app_button.dart';
 import 'package:pantry_quest/shared/widgets/app_page_header.dart';
@@ -21,17 +22,16 @@ class _InventoryScreenState extends State<InventoryScreen> {
     'Fruits',
     'More',
   ];
-  void _onAdd(BuildContext context) {
-    showModalBottomSheet(
-      isScrollControlled: true,
-      context: context,
-      builder: (context) {
-        return const SizedBox(child: Center(child: Text('Add Inventory Item')));
-      },
-    );
 
-    print("on add");
-  }
+
+  void _onAdd(BuildContext context) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => const InventoryAddScreen(),
+    ),
+  );
+}
 
   String _selectedCategory = 'All';
 
