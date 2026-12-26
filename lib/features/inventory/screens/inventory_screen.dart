@@ -73,13 +73,25 @@ class _InventoryScreenState extends State<InventoryScreen> {
   Future<void> _onAdd(BuildContext context) async {
     final newItem = await Navigator.push<PantryItem>(
       context,
-      MaterialPageRoute(
-        builder: (context) => const InventoryAddScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const InventoryAddScreen()),
     );
     if (newItem != null) {
       setState(() {
         widget.pantryService.addItem(newItem);
+      });
+    }
+  }
+
+  Future<void> _onEdit(BuildContext context, PantryItem item) async {
+    final updatedItem = await Navigator.push<PantryItem>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => InventoryAddScreen(initialItem: item),
+      ),
+    );
+    if (updatedItem != null) {
+      setState(() {
+        widget.pantryService.updateItem(updatedItem);
       });
     }
   }
@@ -149,7 +161,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: InventoryCard(pantryItem: item, onEdit: ()=>{}),
+                    child: InventoryCard(pantryItem: item, onEdit:()=>_onEdit(context,item)),
                   );
                 },
               ),

@@ -8,7 +8,8 @@ import 'package:pantry_quest/shared/widgets/app_text_field.dart';
 import 'package:uuid/uuid.dart';
 
 class InventoryAddScreen extends StatefulWidget {
-  const InventoryAddScreen({super.key});
+  final PantryItem? initialItem;
+  const InventoryAddScreen({super.key, this.initialItem});
 
   @override
   State<InventoryAddScreen> createState() => _InventoryAddScreenState();
@@ -26,8 +27,8 @@ class _InventoryAddScreenState extends State<InventoryAddScreen> {
   Future<void> _selectDate() async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now(),
+      initialDate: _selectedExpiryDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
 
@@ -53,7 +54,7 @@ class _InventoryAddScreenState extends State<InventoryAddScreen> {
     }
 
     final item = PantryItem(
-      id: _uuid.v4(),
+      id: widget.initialItem?.id ?? _uuid.v4(),
       name: name,
       quantity: quantity,
       unit: _selectedUnit!,
@@ -62,6 +63,25 @@ class _InventoryAddScreenState extends State<InventoryAddScreen> {
     );
 
     Navigator.pop(context, item);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final item = widget.initialItem;
+    if (item != null) {
+      _nameController.text = item.name;
+      _quantityController.text = item.quantity % 1 == 0
+          ? item.quantity.toInt().toString()
+          : item.quantity.toString();
+      _selectedUnit = item.unit;
+      _selectedCategory = item.category;
+      _selectedExpiryDate = item.expiryDate;
+      if (item.expiryDate != null) {
+        final d = item.expiryDate!;
+        _dateController.text = '${d.day}/${d.month}/${d.year}';
+      }
+    }
   }
 
   @override
@@ -82,7 +102,11 @@ class _InventoryAddScreenState extends State<InventoryAddScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppPageHeader(title: "Add Inventory"),
+              AppPageHeader(
+                title: widget.initialItem != null
+                    ? 'Edit Inventory'
+                    : 'Add Inventory',
+              ),
 
               const SizedBox(height: 30),
               Expanded(
