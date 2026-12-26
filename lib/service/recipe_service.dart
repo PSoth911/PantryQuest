@@ -21,7 +21,6 @@ class RecipeService {
 
     for (final ingredient in recipe.ingredients) {
       if (ingredient.ingredientName.trim().isEmpty ||
-          ingredient.unit.trim().isEmpty ||
           ingredient.requiredQuantity <= 0) {
         throw ArgumentError('Invalid recipe ingredient.');
       }

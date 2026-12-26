@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pantry_quest/model/recipe.dart';
 import 'package:pantry_quest/model/recipeIngredient.dart';
+import 'package:pantry_quest/model/unit.dart';
 import 'package:pantry_quest/service/recipe_service.dart';
 import 'package:pantry_quest/shared/widgets/app_button.dart';
 import 'package:pantry_quest/shared/widgets/info_card.dart';
@@ -42,7 +43,7 @@ class _RecipeEditScreenState extends State<RecipeEditScreen> {
           _IngredientDraft(
             name: item.ingredientName,
             quantity: _formatQty(item.requiredQuantity),
-            unit: item.unit,
+            selectedUnit: item.unit,
           ),
         );
       }
@@ -112,11 +113,11 @@ class _RecipeEditScreenState extends State<RecipeEditScreen> {
       final draft = _ingredientDrafts[i];
       final ingName = draft.nameController.text.trim();
       final qtyText = draft.quantityController.text.trim();
-      final unit = draft.unitController.text.trim();
+      final unit = draft.selectedUnit;
       final qty = double.tryParse(qtyText);
 
       if (ingName.isEmpty ||
-          unit.isEmpty ||
+          unit == null ||
           qty == null ||
           qty <= 0 ||
           !qty.isFinite) {
@@ -332,17 +333,15 @@ class _RecipeEditScreenState extends State<RecipeEditScreen> {
 class _IngredientDraft {
   final TextEditingController nameController;
   final TextEditingController quantityController;
-  final TextEditingController unitController;
+  Unit? selectedUnit;
 
-  _IngredientDraft({String name = '', String quantity = '', String unit = ''})
+  _IngredientDraft({String name = '', String quantity = '', this.selectedUnit})
     : nameController = TextEditingController(text: name),
-      quantityController = TextEditingController(text: quantity),
-      unitController = TextEditingController(text: unit);
+      quantityController = TextEditingController(text: quantity);
 
   void dispose() {
     nameController.dispose();
     quantityController.dispose();
-    unitController.dispose();
   }
 }
 
@@ -411,14 +410,14 @@ class _IngredientDraftRow extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             flex: 2,
-            child: TextField(
-              controller: draft.unitController,
-              style: const TextStyle(fontSize: 12),
+            child: DropdownButtonFormField<Unit>(
+              value: draft.selectedUnit,
+              isExpanded: true,
+              isDense: true,
               decoration: InputDecoration(
                 hintText: 'Unit',
                 filled: true,
                 fillColor: Colors.white,
-                isDense: true,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 8,
                   vertical: 6,
@@ -428,6 +427,15 @@ class _IngredientDraftRow extends StatelessWidget {
                   borderSide: BorderSide.none,
                 ),
               ),
+              items: Unit.values.map((unit) {
+                return DropdownMenuItem<Unit>(
+                  value: unit,
+                  child: Text(unit.name, style: const TextStyle(fontSize: 12)),
+                );
+              }).toList(),
+              onChanged: (value) {
+                draft.selectedUnit = value;
+              },
             ),
           ),
           if (canRemove) ...[

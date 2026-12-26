@@ -43,7 +43,7 @@ class IngredientsSection extends StatelessWidget {
               ingredientName: ingredient.ingredientName,
               quantity: quantityOf?.call(ingredient) ??
                   ingredient.requiredQuantity,
-              unit: ingredient.unit,
+              unit: ingredient.unit.name,
               isMissing: isMissing,
             ),
       ],

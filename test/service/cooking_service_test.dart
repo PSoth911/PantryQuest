@@ -4,6 +4,7 @@ import 'package:pantry_quest/model/ingredient_category.dart';
 import 'package:pantry_quest/model/pantryItem.dart';
 import 'package:pantry_quest/model/recipe.dart';
 import 'package:pantry_quest/model/recipeIngredient.dart';
+import 'package:pantry_quest/model/unit.dart';
 import 'package:pantry_quest/service/cooking_record_service.dart';
 import 'package:pantry_quest/service/cooking_service.dart';
 import 'package:pantry_quest/service/pantry_service.dart';
@@ -31,7 +32,7 @@ void main() {
       String id = 'item-1',
       String name = 'Pasta',
       double quantity = 500.0,
-      String unit = 'grams',
+      Unit unit = Unit.g,
       DateTime? expiryDate,
       IngredientCategory category = IngredientCategory.grains,
     }) {
@@ -60,12 +61,12 @@ void main() {
               RecipeIngredient(
                 ingredientName: 'Pasta',
                 requiredQuantity: 200.0,
-                unit: 'grams',
+                unit: Unit.g,
               ),
               RecipeIngredient(
                 ingredientName: 'Tomato Sauce',
                 requiredQuantity: 100.0,
-                unit: 'ml',
+                unit: Unit.ml,
               ),
             ],
       );
@@ -78,7 +79,7 @@ void main() {
             id: 'p-1',
             name: 'Pasta',
             quantity: 500.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -86,7 +87,7 @@ void main() {
             id: 'p-2',
             name: 'Tomato Sauce',
             quantity: 300.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -111,7 +112,7 @@ void main() {
             id: 'p-1',
             name: 'Pasta',
             quantity: 500.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -119,7 +120,7 @@ void main() {
             id: 'p-2',
             name: 'Tomato Sauce',
             quantity: 300.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -130,12 +131,12 @@ void main() {
             RecipeIngredient(
               ingredientName: 'Pasta',
               requiredQuantity: 200.0,
-              unit: 'grams',
+              unit: Unit.g,
             ),
             RecipeIngredient(
               ingredientName: 'Tomato Sauce',
               requiredQuantity: 100.0,
-              unit: 'ml',
+              unit: Unit.ml,
             ),
           ],
         );
@@ -147,11 +148,11 @@ void main() {
         );
 
         expect(
-          pantryService.getAvailableQuantity('Pasta', 'grams'),
+          pantryService.getAvailableQuantity('Pasta', Unit.g),
           equals(300.0),
         );
         expect(
-          pantryService.getAvailableQuantity('Tomato Sauce', 'ml'),
+          pantryService.getAvailableQuantity('Tomato Sauce', Unit.ml),
           equals(200.0),
         );
       });
@@ -162,7 +163,7 @@ void main() {
             id: 'p-1',
             name: 'Pasta',
             quantity: 300.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -170,7 +171,7 @@ void main() {
             id: 'p-2',
             name: 'Tomato Sauce',
             quantity: 200.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -199,7 +200,7 @@ void main() {
             id: 'p-1',
             name: 'Pasta',
             quantity: 500.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -207,7 +208,7 @@ void main() {
             id: 'p-2',
             name: 'Tomato Sauce',
             quantity: 300.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -261,7 +262,7 @@ void main() {
             id: 'p-1',
             name: 'Pasta',
             quantity: 500.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -269,7 +270,7 @@ void main() {
             id: 'p-2',
             name: 'Tomato Sauce',
             quantity: 300.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -308,7 +309,7 @@ void main() {
         // Verify state is clean
         expect(recordService.getAllCookingRecords(), isEmpty);
         expect(
-          pantryService.getAvailableQuantity('Pasta', 'grams'),
+          pantryService.getAvailableQuantity('Pasta', Unit.g),
           equals(500.0),
         );
       });
@@ -319,7 +320,7 @@ void main() {
             id: 'p-1',
             name: 'Pasta',
             quantity: 500.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
 
@@ -339,7 +340,7 @@ void main() {
 
         expect(recordService.getAllCookingRecords(), isEmpty);
         expect(
-          pantryService.getAvailableQuantity('Pasta', 'grams'),
+          pantryService.getAvailableQuantity('Pasta', Unit.g),
           equals(500.0),
         );
       });
@@ -350,7 +351,7 @@ void main() {
             id: 'p-1',
             name: 'Pasta',
             quantity: 500.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -358,7 +359,7 @@ void main() {
             id: 'p-2',
             name: 'Tomato Sauce',
             quantity: 300.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -392,11 +393,11 @@ void main() {
 
         // Verify pantry stock was not deducted
         expect(
-          pantryService.getAvailableQuantity('Pasta', 'grams'),
+          pantryService.getAvailableQuantity('Pasta', Unit.g),
           equals(500.0),
         );
         expect(
-          pantryService.getAvailableQuantity('Tomato Sauce', 'ml'),
+          pantryService.getAvailableQuantity('Tomato Sauce', Unit.ml),
           equals(300.0),
         );
         expect(recordService.getAllCookingRecords().length, equals(1));
@@ -409,12 +410,12 @@ void main() {
             RecipeIngredient(
               ingredientName: 'Pasta',
               requiredQuantity: 200.0,
-              unit: 'grams',
+              unit: Unit.g,
             ),
             RecipeIngredient(
               ingredientName: 'Tomato Sauce',
               requiredQuantity: 100.0,
-              unit: 'ml',
+              unit: Unit.ml,
             ),
           ],
         );
@@ -441,7 +442,7 @@ void main() {
             id: 'p-1',
             name: 'Pasta',
             quantity: 100.0, // Needs 200.0
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -449,7 +450,7 @@ void main() {
             id: 'p-2',
             name: 'Tomato Sauce',
             quantity: 100.0, // Needs 100.0
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -481,7 +482,7 @@ void main() {
             id: 'p-expired',
             name: 'Pasta',
             quantity: 500.0,
-            unit: 'grams',
+            unit: Unit.g,
             expiryDate: DateTime.now().subtract(const Duration(days: 2)),
           ),
         );
@@ -490,7 +491,7 @@ void main() {
             id: 'p-fresh-sauce',
             name: 'Tomato Sauce',
             quantity: 200.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -518,7 +519,7 @@ void main() {
             id: 'p-1',
             name: 'Pasta',
             quantity: 200.0, // Exactly what recipe needs
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -526,7 +527,7 @@ void main() {
             id: 'p-2',
             name: 'Tomato Sauce',
             quantity: 100.0, // Exactly what recipe needs
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -537,12 +538,12 @@ void main() {
             RecipeIngredient(
               ingredientName: 'Pasta',
               requiredQuantity: 200.0,
-              unit: 'grams',
+              unit: Unit.g,
             ),
             RecipeIngredient(
               ingredientName: 'Tomato Sauce',
               requiredQuantity: 100.0,
-              unit: 'ml',
+              unit: Unit.ml,
             ),
           ],
         );
@@ -556,11 +557,11 @@ void main() {
         expect(record.id, equals('rec-exact-1'));
         // Pantry stock should be fully exhausted (0.0 available)
         expect(
-          pantryService.getAvailableQuantity('Pasta', 'grams'),
+          pantryService.getAvailableQuantity('Pasta', Unit.g),
           equals(0.0),
         );
         expect(
-          pantryService.getAvailableQuantity('Tomato Sauce', 'ml'),
+          pantryService.getAvailableQuantity('Tomato Sauce', Unit.ml),
           equals(0.0),
         );
         expect(recordService.getAllCookingRecords().length, equals(1));
@@ -574,7 +575,7 @@ void main() {
             id: 'p-pasta',
             name: 'Pasta',
             quantity: 500.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -582,7 +583,7 @@ void main() {
             id: 'p-sauce',
             name: 'Tomato Sauce',
             quantity: 50.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -593,12 +594,12 @@ void main() {
             RecipeIngredient(
               ingredientName: 'Pasta',
               requiredQuantity: 200.0,
-              unit: 'grams',
+              unit: Unit.g,
             ),
             RecipeIngredient(
               ingredientName: 'Tomato Sauce',
               requiredQuantity: 100.0,
-              unit: 'ml',
+              unit: Unit.ml,
             ),
           ],
         );
@@ -614,12 +615,12 @@ void main() {
 
         // Verification: Pasta must NOT have been deducted partially!
         expect(
-          pantryService.getAvailableQuantity('Pasta', 'grams'),
+          pantryService.getAvailableQuantity('Pasta', Unit.g),
           equals(500.0),
         );
         // Sauce must remain untouched
         expect(
-          pantryService.getAvailableQuantity('Tomato Sauce', 'ml'),
+          pantryService.getAvailableQuantity('Tomato Sauce', Unit.ml),
           equals(500.0 > 0 ? 50.0 : 0.0),
         );
       });
@@ -630,7 +631,7 @@ void main() {
             id: 'p-pasta',
             name: 'Pasta',
             quantity: 500.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -638,7 +639,7 @@ void main() {
             id: 'p-sauce',
             name: 'Tomato Sauce',
             quantity: 300.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -655,11 +656,11 @@ void main() {
           throwsA(isA<ArgumentError>()),
         );
         expect(
-          pantryService.getAvailableQuantity('Pasta', 'grams'),
+          pantryService.getAvailableQuantity('Pasta', Unit.g),
           equals(500.0),
         );
         expect(
-          pantryService.getAvailableQuantity('Tomato Sauce', 'ml'),
+          pantryService.getAvailableQuantity('Tomato Sauce', Unit.ml),
           equals(300.0),
         );
 
@@ -672,11 +673,11 @@ void main() {
           throwsA(isA<StateError>()),
         );
         expect(
-          pantryService.getAvailableQuantity('Pasta', 'grams'),
+          pantryService.getAvailableQuantity('Pasta', Unit.g),
           equals(500.0),
         );
         expect(
-          pantryService.getAvailableQuantity('Tomato Sauce', 'ml'),
+          pantryService.getAvailableQuantity('Tomato Sauce', Unit.ml),
           equals(300.0),
         );
       });
@@ -687,7 +688,7 @@ void main() {
             id: 'p-pasta',
             name: 'Pasta',
             quantity: 50.0, // Insufficient (needs 200.0)
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
 
@@ -714,7 +715,7 @@ void main() {
             id: 'p-batch-earlier',
             name: 'Pasta',
             quantity: 100.0,
-            unit: 'grams',
+            unit: Unit.g,
             expiryDate: now.add(const Duration(days: 2)),
           ),
         );
@@ -724,7 +725,7 @@ void main() {
             id: 'p-batch-later',
             name: 'Pasta',
             quantity: 200.0,
-            unit: 'grams',
+            unit: Unit.g,
             expiryDate: now.add(const Duration(days: 10)),
           ),
         );
@@ -735,7 +736,7 @@ void main() {
             RecipeIngredient(
               ingredientName: 'Pasta',
               requiredQuantity: 150.0,
-              unit: 'grams',
+              unit: Unit.g,
             ),
           ],
         );
@@ -749,7 +750,7 @@ void main() {
         // 100g from earlier batch was exhausted, 50g deducted from later batch
         // Total remaining: 150g
         expect(
-          pantryService.getAvailableQuantity('Pasta', 'grams'),
+          pantryService.getAvailableQuantity('Pasta', Unit.g),
           equals(150.0),
         );
 

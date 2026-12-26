@@ -1,8 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:pantry_quest/model/pantryItem.dart';
 import 'package:pantry_quest/shared/widgets/app_button.dart';
 
 class InventoryCard extends StatelessWidget {
-  const InventoryCard({super.key});
+  final PantryItem pantryItem;
+  final VoidCallback? onEdit;
+  const InventoryCard({super.key,required this.pantryItem,required this.onEdit});
+
+  String _formatDate(DateTime? date) {
+    if (date == null) return 'No expiry';
+    return '${date.day}/${date.month}/${date.year}';
+  }
+
+  String _formatQuantity(double qty) {
+    return qty % 1 == 0 ? qty.toInt().toString() : qty.toString();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +49,8 @@ class InventoryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Name ingredient',
+                    Text(
+                      pantryItem.name,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -48,7 +60,7 @@ class InventoryCard extends StatelessWidget {
                     const SizedBox(height: 6),
 
                     Text(
-                      'Quantity unit',
+                      '${_formatQuantity(pantryItem.quantity)} : ${pantryItem.unit.name}',
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade600,
@@ -64,10 +76,10 @@ class InventoryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Expiry Date",
+                      _formatDate(pantryItem.expiryDate),
                       style: TextStyle(fontSize: 12, color: Colors.black),
                     ),
-                    AppButton(label: "Edit", onPressed: () => {},compact: true,),
+                    AppButton(label: "Edit", onPressed: onEdit,compact: true,),
                   ],
                 ),
               ),

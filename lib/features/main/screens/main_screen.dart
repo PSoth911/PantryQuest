@@ -90,7 +90,7 @@ class _MainScreenState extends State<MainScreen> {
           }
         },
       ),
-      const InventoryScreen(),
+      InventoryScreen(pantryService: _pantryService),
       ExpiredScreen(pantryService: _pantryService),
       RecipeScreen(
         recipeService: _recipeService,

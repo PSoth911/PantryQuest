@@ -1,10 +1,12 @@
+import 'package:pantry_quest/model/unit.dart';
+
 import 'ingredient_category.dart';
 
 class PantryItem {
   final String _id;
   String _name;
   double _quantity;
-  String _unit;
+  Unit _unit;
   DateTime? _expiryDate;
   IngredientCategory _category;
 
@@ -12,18 +14,17 @@ class PantryItem {
     required String id,
     required String name,
     required double quantity,
-    required String unit,
+    required this._unit,
     required this._expiryDate,
     required this._category,
   }) : _id = _validateId(id),
        _name = _validateName(name),
-       _quantity = _validateQuantity(quantity),
-       _unit = _validateUnit(unit);
+       _quantity = _validateQuantity(quantity);
 
   String get id => _id;
   String get name => _name;
   double get quantity => _quantity;
-  String get unit => _unit;
+  Unit get unit => _unit;
   DateTime? get expiryDate => _expiryDate;
   IngredientCategory get category => _category;
 
@@ -52,13 +53,6 @@ class PantryItem {
     return value;
   }
 
-  static String _validateUnit(String value) {
-    final trimmedValue = value.trim();
-    if (trimmedValue.isEmpty) {
-      throw ArgumentError('Unit cannot be empty.');
-    }
-    return trimmedValue;
-  }
 
   set name(String value) {
     _name = _validateName(value);
@@ -68,8 +62,8 @@ class PantryItem {
     _quantity = _validateQuantity(value);
   }
 
-  set unit(String value) {
-    _unit = _validateUnit(value);
+  set unit(Unit value) {
+    _unit = value;
   }
 
   set expiryDate(DateTime? value) {

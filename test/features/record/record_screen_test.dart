@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pantry_quest/features/record/screens/record_screen.dart';
 import 'package:pantry_quest/features/record/widgets/cooking_record_widgets.dart';
@@ -9,6 +10,7 @@ import 'package:pantry_quest/model/ingredient_category.dart';
 import 'package:pantry_quest/model/pantryItem.dart';
 import 'package:pantry_quest/model/recipe.dart';
 import 'package:pantry_quest/model/recipeIngredient.dart';
+import 'package:pantry_quest/model/unit.dart';
 import 'package:pantry_quest/service/cooking_record_service.dart';
 import 'package:pantry_quest/service/cooking_service.dart';
 import 'package:pantry_quest/service/pantry_service.dart';
@@ -264,7 +266,7 @@ void main() {
             RecipeIngredient(
               ingredientName: 'Flour',
               requiredQuantity: 2,
-              unit: 'cup',
+              unit: Unit.can,
             ),
           ],
         ),
@@ -274,7 +276,7 @@ void main() {
           id: 'item-1',
           name: 'Flour',
           quantity: 1,
-          unit: 'cup',
+          unit: Unit.can,
           expiryDate: null,
           category: IngredientCategory.other,
         ),
@@ -311,7 +313,7 @@ void main() {
           id: 'item-2',
           name: 'Flour',
           quantity: 2,
-          unit: 'cup',
+          unit: Unit.can,
           expiryDate: null,
           category: IngredientCategory.other,
         ),
@@ -327,7 +329,7 @@ void main() {
       await tester.pump();
 
       expect(recordService.getAllCookingRecords(), hasLength(2));
-      expect(pantryService.getAvailableQuantity('Flour', 'cup'), closeTo(1, 1e-9));
+      expect(pantryService.getAvailableQuantity('Flour', Unit.can), closeTo(1, 1e-9));
       expect(find.text('Cooked "Pancakes" again!'), findsOneWidget);
     });
 

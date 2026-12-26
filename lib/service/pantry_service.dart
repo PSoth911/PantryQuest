@@ -1,4 +1,5 @@
 import 'package:pantry_quest/model/recipeIngredient.dart';
+import 'package:pantry_quest/model/unit.dart';
 
 import '../model/pantryItem.dart';
 
@@ -7,8 +8,7 @@ class PantryService {
 
   void _validateItem(PantryItem item) {
     if (item.id.trim().isEmpty ||
-        item.name.trim().isEmpty ||
-        item.unit.trim().isEmpty) {
+        item.name.trim().isEmpty ) {
       throw ArgumentError('Item information cannot be empty.');
     }
 
@@ -87,12 +87,12 @@ class PantryService {
     );
   }
 
-  double getAvailableQuantity(String ingredientName, String unit) {
+  double getAvailableQuantity(String ingredientName, Unit unit) {
     return _items
         .where(
           (item) =>
               item.name.toLowerCase() == ingredientName.trim().toLowerCase() &&
-              item.unit == unit.trim() &&
+              item.unit == unit &&
               !item.isExpired,
         )
         .fold(0.0, (total, item) => total + item.quantity);
@@ -101,10 +101,9 @@ class PantryService {
   bool hasEnoughIngredient(
     String ingredientName,
     double requiredQuantity,
-    String unit,
+    Unit unit,
   ) {
     if (ingredientName.trim().isEmpty ||
-        unit.trim().isEmpty ||
         requiredQuantity <= 0 ||
         !requiredQuantity.isFinite) {
       throw ArgumentError('Invalid ingredient requirements.');
@@ -136,7 +135,6 @@ class PantryService {
             (item) =>
                 item.name.toLowerCase() ==
                     ingredient.ingredientName.toLowerCase() &&
-                item.unit == ingredient.unit &&
                 !item.isExpired,
           )
           .toList();

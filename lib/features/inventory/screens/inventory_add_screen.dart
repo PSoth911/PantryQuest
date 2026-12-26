@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:pantry_quest/model/ingredient_category.dart';
+import 'package:pantry_quest/model/pantryItem.dart';
+import 'package:pantry_quest/model/unit.dart';
 import 'package:pantry_quest/shared/widgets/app_button.dart';
 import 'package:pantry_quest/shared/widgets/app_page_header.dart';
 import 'package:pantry_quest/shared/widgets/app_text_field.dart';
+import 'package:uuid/uuid.dart';
 
 class InventoryAddScreen extends StatefulWidget {
   const InventoryAddScreen({super.key});
@@ -11,10 +15,13 @@ class InventoryAddScreen extends StatefulWidget {
 }
 
 class _InventoryAddScreenState extends State<InventoryAddScreen> {
+  final Uuid _uuid = const Uuid();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _quantityController = TextEditingController();
-  final TextEditingController _unitController = TextEditingController();
   final TextEditingController _dateController = TextEditingController();
+  Unit? _selectedUnit;
+  IngredientCategory? _selectedCategory;
+  DateTime? _selectedExpiryDate;
 
   Future<void> _selectDate() async {
     final DateTime? picked = await showDatePicker(
@@ -26,16 +33,41 @@ class _InventoryAddScreenState extends State<InventoryAddScreen> {
 
     if (picked != null) {
       setState(() {
+        _selectedExpiryDate = picked;
         _dateController.text = '${picked.day}/${picked.month}/${picked.year}';
       });
     }
+  }
+
+  void _onDone() {
+    final name = _nameController.text.trim();
+    final quantity = double.tryParse(_quantityController.text.trim());
+
+    if (name.isEmpty ||
+        quantity == null ||
+        quantity <= 0 ||
+        !quantity.isFinite ||
+        _selectedUnit == null ||
+        _selectedCategory == null) {
+      return;
+    }
+
+    final item = PantryItem(
+      id: _uuid.v4(),
+      name: name,
+      quantity: quantity,
+      unit: _selectedUnit!,
+      expiryDate: _selectedExpiryDate,
+      category: _selectedCategory!,
+    );
+
+    Navigator.pop(context, item);
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _quantityController.dispose();
-    _unitController.dispose();
     _dateController.dispose();
     super.dispose();
   }
@@ -129,12 +161,74 @@ class _InventoryAddScreenState extends State<InventoryAddScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             flex: 1,
-                            child: AppTextField(
-                              hint: 'Unit',
-                              controller: _unitController,
+                            child: DropdownButtonFormField<Unit>(
+                              isExpanded: true,
+                              isDense: true,
+                              value: _selectedUnit,
+                              decoration: InputDecoration(
+                                hintText: 'Unit',
+                                border: OutlineInputBorder(),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                  borderSide: const BorderSide(
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                  borderSide: const BorderSide(
+                                    color: Colors.black,
+                                    width: 1,
+                                  ),
+                                ),
+                              ),
+                              items: Unit.values.map((unit) {
+                                return DropdownMenuItem<Unit>(
+                                  value: unit,
+                                  child: Text(unit.name),
+                                );
+                              }).toList(),
+                              onChanged: (value) {
+                                setState(() {
+                                  _selectedUnit = value;
+                                });
+                              },
                             ),
                           ),
                         ],
+                      ),
+
+                      const SizedBox(height: 15),
+                      DropdownButtonFormField<IngredientCategory>(
+                        value: _selectedCategory,
+                        isExpanded: true,
+                        isDense: true,
+                        decoration: InputDecoration(
+                          hintText: 'Select Category',
+                          border: OutlineInputBorder(),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: const BorderSide(color: Colors.grey),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: const BorderSide(
+                              color: Colors.black,
+                              width: 1,
+                            ),
+                          ),
+                        ),
+                        items: IngredientCategory.values.map((category) {
+                          return DropdownMenuItem<IngredientCategory>(
+                            value: category,
+                            child: Text(category.name),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedCategory = value;
+                          });
+                        },
                       ),
 
                       const SizedBox(height: 15),
@@ -160,13 +254,7 @@ class _InventoryAddScreenState extends State<InventoryAddScreen> {
                 label: 'Cancel',
               ),
               const SizedBox(height: 10),
-              AppButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-
-                label: 'Done',
-              ),
+              AppButton(onPressed: _onDone, label: 'Done'),
               const SizedBox(height: 20),
             ],
           ),

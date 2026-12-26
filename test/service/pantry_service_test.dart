@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pantry_quest/model/ingredient_category.dart';
 import 'package:pantry_quest/model/pantryItem.dart';
 import 'package:pantry_quest/model/recipeIngredient.dart';
+import 'package:pantry_quest/model/unit.dart';
 import 'package:pantry_quest/service/pantry_service.dart';
 
 void main() {
@@ -16,7 +17,7 @@ void main() {
       String id = 'item-1',
       String name = 'Rice',
       double quantity = 5.0,
-      String unit = 'kg',
+      Unit unit = Unit.kg,
       DateTime? expiryDate,
       IngredientCategory category = IngredientCategory.grains,
     }) {
@@ -36,7 +37,7 @@ void main() {
           id: 'rice-1',
           name: 'Jasmine Rice',
           quantity: 2.5,
-          unit: 'kg',
+          unit: Unit.kg,
           category: IngredientCategory.grains,
         );
 
@@ -47,7 +48,7 @@ void main() {
         expect(items.first.id, equals('rice-1'));
         expect(items.first.name, equals('Jasmine Rice'));
         expect(items.first.quantity, equals(2.5));
-        expect(items.first.unit, equals('kg'));
+        expect(items.first.unit, equals(Unit.kg));
         expect(items.first.category, equals(IngredientCategory.grains));
 
         final retrieved = pantryService.getItemById('rice-1');
@@ -57,7 +58,7 @@ void main() {
 
       test('Retrieve all pantry items (getAllItems)', () {
         final item1 = createItem(id: 'i-1', name: 'Rice', quantity: 3.0);
-        final item2 = createItem(id: 'i-2', name: 'Salt', quantity: 1.0, unit: 'kg', category: IngredientCategory.spices);
+        final item2 = createItem(id: 'i-2', name: 'Salt', quantity: 1.0, unit: Unit.kg, category: IngredientCategory.spices);
 
         pantryService.addItem(item1);
         pantryService.addItem(item2);
@@ -79,7 +80,7 @@ void main() {
           id: 'item-update-1',
           name: 'Old Bread',
           quantity: 1.0,
-          unit: 'loaf',
+          unit: Unit.piece,
         );
         pantryService.addItem(item);
 
@@ -87,7 +88,7 @@ void main() {
           id: 'item-update-1',
           name: 'Fresh Bread',
           quantity: 2.0,
-          unit: 'loaf',
+          unit: Unit.piece,
           category: IngredientCategory.grains,
         );
 
@@ -123,19 +124,19 @@ void main() {
         final future = DateTime.now().add(const Duration(days: 10));
 
         pantryService.addItem(
-          createItem(id: 'r-1', name: 'Rice', quantity: 2.0, unit: 'kg', expiryDate: future),
+          createItem(id: 'r-1', name: 'Rice', quantity: 2.0, unit: Unit.kg, expiryDate: future),
         );
         pantryService.addItem(
-          createItem(id: 'r-2', name: 'Rice', quantity: 3.5, unit: 'kg', expiryDate: future),
+          createItem(id: 'r-2', name: 'Rice', quantity: 3.5, unit: Unit.kg, expiryDate: future),
         );
 
-        expect(pantryService.getAvailableQuantity('Rice', 'kg'), equals(5.5));
-        expect(pantryService.getAvailableQuantity('rice', 'kg'), equals(5.5));
-        expect(pantryService.getAvailableQuantity('  RICE  ', 'kg'), equals(5.5));
+        expect(pantryService.getAvailableQuantity('Rice', Unit.kg), equals(5.5));
+        expect(pantryService.getAvailableQuantity('rice', Unit.kg), equals(5.5));
+        expect(pantryService.getAvailableQuantity('  RICE  ', Unit.kg), equals(5.5));
 
-        expect(pantryService.getAvailableQuantity('Rice', 'grams'), equals(0.0));
+        expect(pantryService.getAvailableQuantity('Rice', Unit.g), equals(0.0));
 
-        expect(pantryService.getAvailableQuantity('Sugar', 'kg'), equals(0.0));
+        expect(pantryService.getAvailableQuantity('Sugar', Unit.kg), equals(0.0));
       });
     });
 
@@ -222,10 +223,7 @@ void main() {
           throwsA(isA<ArgumentError>()),
         );
 
-        expect(
-          () => item.unit = '   ',
-          throwsA(isA<ArgumentError>()),
-        );
+        
 
         final stored = pantryService.getItemById('item-test-invalid');
         expect(stored!.quantity, equals(100.0));
@@ -243,15 +241,7 @@ void main() {
           throwsA(isA<ArgumentError>()),
         );
 
-        expect(
-          () => createItem(unit: ''),
-          throwsA(isA<ArgumentError>()),
-        );
-
-        expect(
-          () => createItem(unit: '   '),
-          throwsA(isA<ArgumentError>()),
-        );
+        
       });
     });
 
@@ -265,7 +255,7 @@ void main() {
           id: 'item-today',
           name: 'Milk',
           quantity: 1.0,
-          unit: 'liter',
+          unit: Unit.liter,
           expiryDate: today,
           category: IngredientCategory.dairy,
         );
@@ -274,7 +264,7 @@ void main() {
           id: 'item-yesterday',
           name: 'Milk',
           quantity: 1.0,
-          unit: 'liter',
+          unit: Unit.liter,
           expiryDate: yesterday,
           category: IngredientCategory.dairy,
         );
@@ -286,10 +276,10 @@ void main() {
         pantryService.addItem(itemToday);
         pantryService.addItem(itemYesterday);
 
-        expect(pantryService.getAvailableQuantity('Milk', 'liter'), equals(1.0));
+        expect(pantryService.getAvailableQuantity('Milk', Unit.liter), equals(1.0));
 
-        expect(pantryService.hasEnoughIngredient('Milk', 1.0, 'liter'), isTrue);
-        expect(pantryService.hasEnoughIngredient('Milk', 1.5, 'liter'), isFalse);
+        expect(pantryService.hasEnoughIngredient('Milk', 1.0, Unit.liter), isTrue);
+        expect(pantryService.hasEnoughIngredient('Milk', 1.5, Unit.liter), isFalse);
 
         // Expired list should contain the yesterday item
         final expiredList = pantryService.getAllExpired();
@@ -302,7 +292,7 @@ void main() {
           id: 'salt-1',
           name: 'Sea Salt',
           quantity: 500.0,
-          unit: 'grams',
+          unit: Unit.g,
           expiryDate: null,
           category: IngredientCategory.spices,
         );
@@ -312,7 +302,7 @@ void main() {
         expect(salt.isExpired, isFalse);
         expect(salt.isExpiringSoon, isFalse);
 
-        expect(pantryService.getAvailableQuantity('Sea Salt', 'grams'), equals(500.0));
+        expect(pantryService.getAvailableQuantity('Sea Salt', Unit.g), equals(500.0));
         expect(pantryService.getAllExpired(), isEmpty);
         expect(pantryService.getAllExpiredSoon(), isEmpty);
 
@@ -321,11 +311,11 @@ void main() {
           RecipeIngredient(
             ingredientName: 'Sea Salt',
             requiredQuantity: 100.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         ]);
 
-        expect(pantryService.getAvailableQuantity('Sea Salt', 'grams'), equals(400.0));
+        expect(pantryService.getAvailableQuantity('Sea Salt', Unit.g), equals(400.0));
       });
 
       test('Identify items expiring within 3 days (getAllExpiredSoon / isExpiringSoon)', () {
@@ -369,18 +359,18 @@ void main() {
         final expiredDate = now.subtract(const Duration(days: 3));
 
         pantryService.addItem(
-          createItem(id: 'fresh-rice', name: 'Rice', quantity: 5.0, unit: 'kg', expiryDate: freshDate),
+          createItem(id: 'fresh-rice', name: 'Rice', quantity: 5.0, unit: Unit.kg, expiryDate: freshDate),
         );
         pantryService.addItem(
-          createItem(id: 'expired-rice', name: 'Rice', quantity: 10.0, unit: 'kg', expiryDate: expiredDate),
+          createItem(id: 'expired-rice', name: 'Rice', quantity: 10.0, unit: Unit.kg, expiryDate: expiredDate),
         );
 
         // Only the fresh 5.0 kg should be available
-        expect(pantryService.getAvailableQuantity('Rice', 'kg'), equals(5.0));
+        expect(pantryService.getAvailableQuantity('Rice', Unit.kg), equals(5.0));
 
         // hasEnoughIngredient correctly checks only non-expired stock
-        expect(pantryService.hasEnoughIngredient('Rice', 5.0, 'kg'), isTrue);
-        expect(pantryService.hasEnoughIngredient('Rice', 6.0, 'kg'), isFalse);
+        expect(pantryService.hasEnoughIngredient('Rice', 5.0, Unit.kg), isTrue);
+        expect(pantryService.hasEnoughIngredient('Rice', 6.0, Unit.kg), isFalse);
       });
 
       test('FEFO deduction: Deduct from batches closest to expiration first (deductIngredients)', () {
@@ -391,7 +381,7 @@ void main() {
             id: 'batch-earliest',
             name: 'Butter',
             quantity: 50.0,
-            unit: 'grams',
+            unit: Unit.g,
             expiryDate: now.add(const Duration(days: 2)),
           ),
         );
@@ -401,7 +391,7 @@ void main() {
             id: 'batch-later',
             name: 'Butter',
             quantity: 100.0,
-            unit: 'grams',
+            unit: Unit.g,
             expiryDate: now.add(const Duration(days: 10)),
           ),
         );
@@ -411,18 +401,18 @@ void main() {
             id: 'batch-no-expiry',
             name: 'Butter',
             quantity: 200.0,
-            unit: 'grams',
+            unit: Unit.g,
             expiryDate: null,
           ),
         );
 
         // Deduct 80g: 50g from batch-earliest, 30g from batch-later
         pantryService.deductIngredients([
-          RecipeIngredient(ingredientName: 'Butter', requiredQuantity: 80.0, unit: 'grams'),
+          RecipeIngredient(ingredientName: 'Butter', requiredQuantity: 80.0, unit: Unit.g),
         ]);
 
         // Total remaining: 350 - 80 = 270g
-        expect(pantryService.getAvailableQuantity('Butter', 'grams'), equals(270.0));
+        expect(pantryService.getAvailableQuantity('Butter', Unit.g), equals(270.0));
 
         // batch-earliest should be exhausted and removed
         expect(pantryService.getItemById('batch-earliest'), isNull);
@@ -440,15 +430,15 @@ void main() {
 
       test('Atomic deduction: Avoid partial deduction when any ingredient stock is insufficient', () {
         pantryService.addItem(
-          createItem(id: 'stock-flour', name: 'Flour', quantity: 500.0, unit: 'grams'),
+          createItem(id: 'stock-flour', name: 'Flour', quantity: 500.0, unit: Unit.g),
         );
         pantryService.addItem(
-          createItem(id: 'stock-sugar', name: 'Sugar', quantity: 20.0, unit: 'grams'),
+          createItem(id: 'stock-sugar', name: 'Sugar', quantity: 20.0, unit: Unit.g),
         );
 
         final ingredients = [
-          RecipeIngredient(ingredientName: 'Flour', requiredQuantity: 200.0, unit: 'grams'),
-          RecipeIngredient(ingredientName: 'Sugar', requiredQuantity: 50.0, unit: 'grams'), // Insufficient!
+          RecipeIngredient(ingredientName: 'Flour', requiredQuantity: 200.0, unit: Unit.g),
+          RecipeIngredient(ingredientName: 'Sugar', requiredQuantity: 50.0, unit: Unit.g), // Insufficient!
         ];
 
         expect(
@@ -463,8 +453,8 @@ void main() {
         );
 
         // Flour must NOT have been partially deducted!
-        expect(pantryService.getAvailableQuantity('Flour', 'grams'), equals(500.0));
-        expect(pantryService.getAvailableQuantity('Sugar', 'grams'), equals(20.0));
+        expect(pantryService.getAvailableQuantity('Flour', Unit.g), equals(500.0));
+        expect(pantryService.getAvailableQuantity('Sugar', Unit.g), equals(20.0));
       });
     });
   });

@@ -3,6 +3,7 @@ import 'package:pantry_quest/model/ingredient_category.dart';
 import 'package:pantry_quest/model/pantryItem.dart';
 import 'package:pantry_quest/model/recipe.dart';
 import 'package:pantry_quest/model/recipeIngredient.dart';
+import 'package:pantry_quest/model/unit.dart';
 import 'package:pantry_quest/service/pantry_service.dart';
 import 'package:pantry_quest/service/recipe_service.dart';
 
@@ -33,12 +34,12 @@ void main() {
               RecipeIngredient(
                 ingredientName: 'Pasta',
                 requiredQuantity: 200.0,
-                unit: 'grams',
+                unit: Unit.g,
               ),
               RecipeIngredient(
                 ingredientName: 'Tomato Sauce',
                 requiredQuantity: 100.0,
-                unit: 'ml',
+                unit: Unit.ml,
               ),
             ],
       );
@@ -48,7 +49,7 @@ void main() {
       String id = 'item-1',
       String name = 'Pasta',
       double quantity = 500.0,
-      String unit = 'grams',
+      Unit unit = Unit.g,
       DateTime? expiryDate,
       IngredientCategory category = IngredientCategory.grains,
     }) {
@@ -132,7 +133,7 @@ void main() {
             RecipeIngredient(
               ingredientName: 'Pasta',
               requiredQuantity: 250.0,
-              unit: 'grams',
+              unit: Unit.g,
             ),
           ],
         );
@@ -172,7 +173,7 @@ void main() {
             id: 'p-1',
             name: 'Pasta',
             quantity: 300.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -180,7 +181,7 @@ void main() {
             id: 'p-2',
             name: 'Tomato Sauce',
             quantity: 150.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -203,7 +204,7 @@ void main() {
             id: 'p-1',
             name: 'Pasta',
             quantity: 150.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
 
@@ -213,12 +214,12 @@ void main() {
             RecipeIngredient(
               ingredientName: 'Pasta',
               requiredQuantity: 200.0,
-              unit: 'grams',
+              unit: Unit.g,
             ),
             RecipeIngredient(
               ingredientName: 'Tomato Sauce',
               requiredQuantity: 100.0,
-              unit: 'ml',
+              unit: Unit.ml,
             ),
           ],
         );
@@ -229,11 +230,11 @@ void main() {
 
         final pastaMissing = missing.firstWhere((i) => i.ingredientName == 'Pasta');
         expect(pastaMissing.requiredQuantity, equals(50.0));
-        expect(pastaMissing.unit, equals('grams'));
+        expect(pastaMissing.unit, equals(Unit.g));
 
         final sauceMissing = missing.firstWhere((i) => i.ingredientName == 'Tomato Sauce');
         expect(sauceMissing.requiredQuantity, equals(100.0));
-        expect(sauceMissing.unit, equals('ml'));
+        expect(sauceMissing.unit, equals(Unit.ml));
 
         // Verify returned list is unmodifiable
         expect(
@@ -288,7 +289,7 @@ void main() {
           () => RecipeIngredient(
             ingredientName: 'Salt',
             requiredQuantity: 0.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
           throwsA(isA<ArgumentError>()),
         );
@@ -297,7 +298,7 @@ void main() {
           () => RecipeIngredient(
             ingredientName: 'Pepper',
             requiredQuantity: -2.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
           throwsA(isA<ArgumentError>()),
         );
@@ -306,7 +307,7 @@ void main() {
           () => RecipeIngredient(
             ingredientName: 'Oil',
             requiredQuantity: double.nan,
-            unit: 'ml',
+            unit: Unit.ml,
           ),
           throwsA(isA<ArgumentError>()),
         );
@@ -315,7 +316,7 @@ void main() {
           () => RecipeIngredient(
             ingredientName: 'Oil',
             requiredQuantity: double.infinity,
-            unit: 'ml',
+            unit: Unit.ml,
           ),
           throwsA(isA<ArgumentError>()),
         );
@@ -371,19 +372,12 @@ void main() {
           () => RecipeIngredient(
             ingredientName: '',
             requiredQuantity: 10.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
           throwsA(isA<ArgumentError>()),
         );
 
-        expect(
-          () => RecipeIngredient(
-            ingredientName: 'Sugar',
-            requiredQuantity: 10.0,
-            unit: '',
-          ),
-          throwsA(isA<ArgumentError>()),
-        );
+        
       });
     });
 
@@ -396,17 +390,17 @@ void main() {
             RecipeIngredient(
               ingredientName: 'Garlic',
               requiredQuantity: 2.0,
-              unit: 'cloves',
+              unit: Unit.clove,
             ),
             RecipeIngredient(
               ingredientName: 'garlic', // case difference
               requiredQuantity: 3.0,
-              unit: 'cloves',
+              unit: Unit.clove,
             ),
             RecipeIngredient(
               ingredientName: 'GARLIC',
               requiredQuantity: 1.0,
-              unit: 'cloves',
+              unit: Unit.clove,
             ),
           ],
         );
@@ -417,7 +411,7 @@ void main() {
             id: 'p-garlic',
             name: 'Garlic',
             quantity: 5.0,
-            unit: 'cloves',
+            unit: Unit.clove,
             category: IngredientCategory.vegetables,
           ),
         );
@@ -434,7 +428,7 @@ void main() {
             id: 'p-garlic-2',
             name: 'Garlic',
             quantity: 1.0,
-            unit: 'cloves',
+            unit: Unit.clove,
             category: IngredientCategory.vegetables,
           ),
         );
@@ -450,12 +444,12 @@ void main() {
             RecipeIngredient(
               ingredientName: 'Rice',
               requiredQuantity: 300.0,
-              unit: 'grams',
+              unit: Unit.g,
             ),
             RecipeIngredient(
               ingredientName: 'Chicken',
               requiredQuantity: 200.0,
-              unit: 'grams',
+              unit: Unit.g,
             ),
           ],
         );
@@ -479,7 +473,7 @@ void main() {
             id: 'p-pasta-exact',
             name: 'Pasta',
             quantity: 200.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -487,7 +481,7 @@ void main() {
             id: 'p-sauce-exact',
             name: 'Tomato Sauce',
             quantity: 100.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
@@ -498,12 +492,12 @@ void main() {
             RecipeIngredient(
               ingredientName: 'Pasta',
               requiredQuantity: 200.0,
-              unit: 'grams',
+              unit: Unit.g,
             ),
             RecipeIngredient(
               ingredientName: 'Tomato Sauce',
               requiredQuantity: 100.0,
-              unit: 'ml',
+              unit: Unit.ml,
             ),
           ],
         );
@@ -521,12 +515,12 @@ void main() {
             RecipeIngredient(
               ingredientName: 'pAsTa',
               requiredQuantity: 200.0,
-              unit: 'grams',
+              unit: Unit.g,
             ),
             RecipeIngredient(
               ingredientName: 'TOMATO SAUCE',
               requiredQuantity: 100.0,
-              unit: 'ml',
+              unit: Unit.ml,
             ),
           ],
         );
@@ -537,7 +531,7 @@ void main() {
             id: 'p-pasta-case',
             name: 'pasta',
             quantity: 200.0,
-            unit: 'grams',
+            unit: Unit.g,
           ),
         );
         pantryService.addItem(
@@ -545,7 +539,7 @@ void main() {
             id: 'p-sauce-case',
             name: 'Tomato Sauce',
             quantity: 100.0,
-            unit: 'ml',
+            unit: Unit.ml,
             category: IngredientCategory.other,
           ),
         );
