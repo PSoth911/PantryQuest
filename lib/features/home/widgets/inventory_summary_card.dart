@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:pantry_quest/shared/widgets/app_button.dart';
 
 class Inventorysummarycard extends StatelessWidget {
-  const new({super.key});
+  final int totalItems;
+  final int expiringSoonCount;
+  final int expiredCount;
+  final VoidCallback? onViewAll;
+  final VoidCallback? onExpiringSoon;
+  final VoidCallback? onExpired;
+  const Inventorysummarycard({super.key, required this.totalItems, required this.expiringSoonCount, required this.expiredCount,required this.onViewAll,required this.onExpiringSoon,required this.onExpired});
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +43,8 @@ class Inventorysummarycard extends StatelessWidget {
                           color: Colors.black,
                         ),
                       ),
-                      const Text(
-                        "24 Items",
+                      Text(
+                        "$totalItems Items",
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -49,7 +55,7 @@ class Inventorysummarycard extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.only(right: 4.0),
-                    child: AppButton(label: "View All", onPressed: ()=>{},variant: AppButtonVariant.secondary,compact: true,),
+                    child: AppButton(label: "View All", onPressed: onViewAll,variant: AppButtonVariant.secondary,compact: true,),
                   ),
 
                   
@@ -59,8 +65,8 @@ class Inventorysummarycard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   
-                  AppButton(label: "3 Expiring Soon", onPressed: ()=>{},),
-                  AppButton(label: "3 Missing", onPressed: ()=>{},),
+                  AppButton(label: "$expiringSoonCount Expiring Soon", onPressed: onExpiringSoon,),
+                  AppButton(label: "$expiredCount Expired", onPressed: onExpired,),
                   
 
                   

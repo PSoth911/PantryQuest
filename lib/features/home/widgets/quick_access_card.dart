@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pantry_quest/features/home/widgets/quick_access_item.dart';
 
 class QuickAccessCard extends StatelessWidget {
-  const QuickAccessCard({super.key});
+  final VoidCallback onAddItem;
+  final VoidCallback onRecipes;
+  final VoidCallback onExpired;
+  const QuickAccessCard({super.key,required this.onAddItem,required this.onRecipes,required this.onExpired});
 
   @override
   Widget build(BuildContext context) {
@@ -25,17 +28,17 @@ class QuickAccessCard extends StatelessWidget {
               QuickAccessItem(
                 icon: Icons.add,
                 label: "Add Item",
-                onTap: () {},
+                onTap: onAddItem,
               ),
               QuickAccessItem(
                 icon: Icons.restaurant,
                 label: "Recipes",
-                onTap: () {},
+                onTap: onRecipes,
               ),
               QuickAccessItem(
-                icon: Icons.shopping_cart,
-                label: "Shopping",
-                onTap: () {},
+                icon: Icons.calendar_month_outlined,
+                label: "Expired",
+                onTap: onExpired,
               ),
           ],
         ),

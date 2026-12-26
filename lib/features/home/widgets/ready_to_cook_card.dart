@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:pantry_quest/model/recipe.dart';
 
 class ReadyToCookCard extends StatelessWidget {
-  const ReadyToCookCard({super.key});
+  final Recipe recipe;
+  final VoidCallback? onTap;
+  const ReadyToCookCard({super.key,required this.recipe,required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +40,8 @@ class ReadyToCookCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Ready to Cook?',
+                     Text(
+                      recipe.name,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -48,7 +51,7 @@ class ReadyToCookCard extends StatelessWidget {
                     const SizedBox(height: 6),
 
                     Text(
-                      'Discover delicious recipes using your ingredients.',
+                      recipe.description?.trim().isNotEmpty == true? recipe.description!:'Ingredients ready',
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade600,
@@ -58,7 +61,7 @@ class ReadyToCookCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                onPressed: () {},
+                onPressed: onTap,
                 icon: const Icon(Icons.arrow_forward),
               ),
             ],

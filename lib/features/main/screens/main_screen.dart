@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:pantry_quest/data/mock_data.dart';
 import 'package:pantry_quest/features/expired/screens/expired_screen.dart';
 import 'package:pantry_quest/features/home/screens/home_screen.dart';
+import 'package:pantry_quest/features/inventory/screens/inventory_add_screen.dart';
 import 'package:pantry_quest/features/inventory/screens/inventory_screen.dart';
 import 'package:pantry_quest/features/profile/screens/profile_screen.dart';
 import 'package:pantry_quest/features/recipe/screens/recipe_edit_screen.dart';
 import 'package:pantry_quest/features/recipe/screens/recipe_screen.dart';
 import 'package:pantry_quest/features/record/screens/record_screen.dart';
+import 'package:pantry_quest/model/pantryItem.dart';
 import 'package:pantry_quest/service/cooking_record_service.dart';
 import 'package:pantry_quest/service/cooking_service.dart';
 import 'package:pantry_quest/service/pantry_service.dart';
@@ -87,6 +89,18 @@ class _MainScreenState extends State<MainScreen> {
           );
           if (mounted) {
             setState(() {});
+          }
+        },
+        onNavTap: (index) => _handleNavTap(index, _screenCount),
+        onAddItem: () async {
+          final newItem = await Navigator.push<PantryItem>(
+            context,
+            MaterialPageRoute(builder: (context) => const InventoryAddScreen()),
+          );
+          if (newItem != null && mounted) {
+            setState(() {
+              _pantryService.addItem(newItem);
+            });
           }
         },
       ),
