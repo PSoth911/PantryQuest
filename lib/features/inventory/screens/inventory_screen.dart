@@ -96,6 +96,33 @@ class _InventoryScreenState extends State<InventoryScreen> {
     }
   }
 
+  Future<void> _onDelete(BuildContext context, PantryItem item) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete item'),
+        content: Text('Are you sure you want to delete "${item.name}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red.shade600),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      setState(() {
+        widget.pantryService.deleteItem(item.id);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = _getItemsByCAtegory();
@@ -161,7 +188,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: InventoryCard(pantryItem: item, onEdit:()=>_onEdit(context,item)),
+                    child: InventoryCard(
+                      pantryItem: item,
+                      onEdit: () => _onEdit(context, item),
+                      onDelete: () => _onDelete(context, item),
+                    ),
                   );
                 },
               ),

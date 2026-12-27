@@ -5,7 +5,13 @@ import 'package:pantry_quest/shared/widgets/app_button.dart';
 class InventoryCard extends StatelessWidget {
   final PantryItem pantryItem;
   final VoidCallback? onEdit;
-  const InventoryCard({super.key,required this.pantryItem,required this.onEdit});
+  final VoidCallback? onDelete;
+  const InventoryCard({
+    super.key,
+    required this.pantryItem,
+    required this.onEdit,
+    this.onDelete,
+  });
 
   String _formatDate(DateTime? date) {
     if (date == null) return 'No expiry';
@@ -50,7 +56,7 @@ class InventoryCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      pantryItem.name,
+                      pantryItem.name,                  
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -69,17 +75,40 @@ class InventoryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(
-                width: 80,
+              Padding(
+                padding: const EdgeInsets.all(8.0),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
                       _formatDate(pantryItem.expiryDate),
                       style: TextStyle(fontSize: 12, color: Colors.black),
                     ),
-                    AppButton(label: "Edit", onPressed: onEdit,compact: true,),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppButton(
+                          label: "Edit",
+                          onPressed: onEdit,
+                          compact: true,
+                        ),
+
+                        const SizedBox(width: 6),
+
+                        IconButton(
+                          onPressed: onDelete,
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          color: Colors.red.shade600,
+                          style: IconButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size(28, 28),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            side: BorderSide(color: Colors.red.shade200),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
